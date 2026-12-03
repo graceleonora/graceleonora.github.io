@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sounding world</title>
+<meta name="description" content="A small sounding world for one place in southern New South Wales. One instance of a method.">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Sounding world</h1>
+  <p class="lede">Near the place where I was born and raised, in southern New South Wales. Half of this year was
+  recorded. The other half, the time to come, is sound the model made. <strong>Who or what determines what exists
+  in this world model?</strong></p>
+  <nav class="jump mono" aria-label="On this page">
+    <a href="#undecided">Not yet decided</a>
+    <a href="#cards">How this world senses</a>
+  </nav>
+</header>
+
+<main>
+  <section class="world" aria-label="The sphere">
+    <canvas id="sphere" tabindex="0" role="application"
+      aria-label="The sphere, seen from inside. Drag, swipe or use the arrow keys to turn."></canvas>
+    <div class="transport">
+      <button id="start" class="primary">Start sounding</button>
+      <button id="stop" disabled>Stop</button>
+      <span id="state" class="mono">Silent. Nothing has been requested yet.</span>
+    </div>
+    <p id="where" class="mono" role="status" aria-live="polite"></p>
+    <div class="key mono" aria-hidden="true">
+      <span><i class="dot rec"></i>recorded</span><span><i class="dot gen"></i>generated</span>
+      <span><i class="dot exp"></i>a month's expected sound</span><span><i class="dot unv"></i>no agent has visited</span>
+      <span><i class="band"></i>seen and heard disagree</span>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Moving">
+    <div class="group">
+      <h2>Move</h2>
+      <div class="pad" role="group" aria-label="Turn in steps of 5 degrees">
+        <button data-turn="0,5" aria-label="Turn up, towards north">↑</button>
+        <button data-turn="-5,0" aria-label="Turn left, earlier in the year">←</button>
+        <button data-turn="5,0" aria-label="Turn right, later in the year">→</button>
+        <button data-turn="0,-5" aria-label="Turn down, towards south">↓</button>
+      </div>
+      <label for="goto">Go to</label>
+      <select id="goto"></select>
+    </div>
+    <div class="group">
+      <h2>Follow the slope</h2>
+      <button id="toExpected">Towards the expected</button>
+      <button id="toSurprising">Towards the surprising</button>
+    </div>
+    <div class="group">
+      <h2>Follow an agent</h2>
+      <div id="agents" role="group" aria-label="Follow an agent"></div>
+      <p class="note" id="agentNote"></p>
+    </div>
+  </section>
+
+  <section class="panels">
+    <article id="seen" aria-labelledby="seenH">
+      <h2 id="seenH">Seen</h2>
+      <p class="sub mono" id="seenSub"></p>
+      <div class="pair">
+        <figure><img id="seenRgb" alt="" width="500" height="500"><figcaption>True colour</figcaption></figure>
+        <figure><img id="seenNdvi" alt="" width="500" height="500"><figcaption>NDVI</figcaption></figure>
+      </div>
+      <p id="seenText"></p>
+      <p id="gapText" class="note"></p>
+    </article>
+    <article id="heard" aria-labelledby="heardH">
+      <h2 id="heardH">Heard</h2>
+      <p class="sub mono" id="heardSub"></p>
+      <div class="scroll" tabindex="0" role="group" aria-label="Spectrogram, scrolls sideways"><img id="spec" alt="" width="1723" height="257" hidden></div>
+      <p id="heardText">The spectrogram of the nearest point appears here once the world is sounding.</p>
+      <dl id="card" class="mono"></dl>
+    </article>
+    <article id="held" aria-labelledby="heldH">
+      <h2 id="heldH">Held by Grace</h2>
+      <p class="placeholder">Placeholder. A few lines from Grace will stand here.</p>
+      <dl class="mono"><dt>Status</dt><dd>Held, not yet written</dd><dt>Admitted by</dt><dd>Grace</dd><dt>Visibility</dt><dd>withheld</dd></dl>
+    </article>
+  </section>
+
+  <section id="undecided" aria-labelledby="undecidedH" tabindex="-1">
+    <h2 id="undecidedH">Not yet decided</h2>
+    <p>This is a first instance, made by one person with a codec and a calendar. These things are not settled
+    here. A later process, facilitated together with others, will decide them.</p>
+    <ul>
+      <li><strong>Whose Country this is, and who names it.</strong> <span id="country">Bush Heritage Australia, which owns the land
+      the recorder stands on, names Scottsdale Reserve in two ways in its own publications. Both are shown here,
+      side by side, each with its reference. This page does not choose between them.</span>
+        <ul class="names">
+          <li>&ldquo;Ngunnawal and Ngarigo Country&rdquo;. Named by Bush Heritage Australia, in Bushtracks, Autumn
+          2023: <a href="https://www.bushheritage.org.au/news/green-thumbs">bushheritage.org.au/news/green-thumbs</a>.
+          Refers to Scottsdale Reserve, near Bredbo, New South Wales.</li>
+          <li>&ldquo;Ngambri and Ngarigo Country&rdquo;. Named by Bush Heritage Australia, on its podcast page
+          &ldquo;Meaningful change and experiences&rdquo;:
+          <a href="https://www.bushheritage.org.au/news/podcast-scottsdale-volunteers">bushheritage.org.au/news/podcast-scottsdale-volunteers</a>.
+          Refers to Scottsdale Reserve, near Bredbo, New South Wales.</li>
+        </ul>
+        These are the land owner&rsquo;s wordings, as published. They are not the words of custodians.</li>
+      <li><strong>What the model holds and what it refuses.</strong> For now, the recorder, the clip rule, the
+      codec, the calendar and Grace decided what was admitted.</li>
+      <li><strong>How sound relates to the satellite view, and how it contradicts it.</strong> The doubling you
+      hear where the two disagree is a first proposal.</li>
+      <li><strong>Protocols for listening.</strong> Who may listen, to what, when, and on whose terms.</li>
+    </ul>
+  </section>
+
+  <section id="cards" aria-labelledby="cardsH" tabindex="-1">
+    <h2 id="cardsH">How this world senses</h2>
+    <p>One card for each thing that senses or shapes this world: who made it, how finely it resolves, what it was
+    made to do, and what it cannot hold.</p>
+
+    <details class="card">
+      <summary>The recorder</summary>
+      <dl>
+        <dt>Who made it</dt><dd>The Australian Acoustic Observatory, led by Queensland University of Technology
+        with partner universities and BirdLife Australia. It stands on land owned by Bush Heritage Australia.</dd>
+        <dt>Resolution</dt><dd>One microphone channel, 22,050 samples a second, so it hears up to about 11 kHz.
+        It recorded in two-hour files, around the clock.</dd>
+        <dt>Made to</dt><dd>Monitor biodiversity across Australia by recording continuously at fixed sites.</dd>
+        <dt>Cannot hold</dt><dd>Anything above 11 kHz. Where a sound came from: one channel has no direction.
+        Anything during its silences: December 2020 to 11 March 2021, September to 18 November 2021, and everything
+        after 25 April 2022. Its own position, which is published only imprecisely. What any sound means.</dd>
+        <dt>Status</dt><dd>Recorded</dd>
+        <dt>Admitted by</dt><dd>The Observatory's choice of site, the recorder's placement, Grace</dd>
+        <dt>Visibility</dt><dd>visible</dd>
+      </dl>
+    </details>
+
+    <details class="card">
+      <summary>Satellite: true colour</summary>
+      <dl>
+        <dt>Who made it</dt><dd>The European Union's Copernicus Sentinel-2 satellites. Geoscience Australia
+        corrected the images and publishes them as Digital Earth Australia Surface Reflectance.</dd>
+        <dt>Resolution</dt><dd>10 metres to a pixel. A pass about every five days, at about <span id="overpass">00:06
+        UTC</span>, late morning at the site. One scene a month is shown here.</dd>
+        <dt>Made to</dt><dd>Observe the land surface in reflected sunlight, repeatedly and comparably.</dd>
+        <dt>Cannot hold</dt><dd>Dawn, when the recorder was listening, or night. Anything under cloud:
+        <span id="cloudy"></span> Anything smaller than 10 metres. Sound. The pixels here were regridded by the map
+        service and are not the satellite's own.</dd>
+        <dt>Status</dt><dd>Observed, then processed</dd>
+        <dt>Admitted by</dt><dd>The satellites' orbit, the cloud of the day, the clear-scene rule, Grace</dd>
+        <dt>Visibility</dt><dd>visible</dd>
+      </dl>
+    </details>
+
+    <details class="card">
+      <summary>Satellite: NDVI</summary>
+      <dl>
+        <dt>Who made it</dt><dd>Computed here from the red and near-infrared bands of the same Sentinel-2 scenes.</dd>
+        <dt>Resolution</dt><dd>10 metres to a pixel, one number per pixel, one scene a month.</dd>
+        <dt>Made to</dt><dd>Estimate how much green vegetation is present.</dd>
+        <dt>Cannot hold</dt><dd>What is growing, or what lives in it. Cloud, shadow and water, which are left
+        out. In winter, steep slopes in shadow drop out as well.</dd>
+        <dt>Status</dt><dd>Computed</dd>
+        <dt>Admitted by</dt><dd>The index's formula, the cloud mask, Grace</dd>
+        <dt>Visibility</dt><dd>visible</dd>
+      </dl>
+    </details>
+
+    <details class="card">
+      <summary>Satellite: land cover</summary>
+      <figure><img src="img/seen_land_cover_2022.webp" loading="lazy" width="752" height="752"
+        alt="Land cover map of the 5 km box for 2022. Almost the whole box is one class, natural terrestrial vegetation, with small patches of cultivated vegetation and a thin line of water."></figure>
+      <dl>
+        <dt>Who made it</dt><dd>Geoscience Australia, as Digital Earth Australia Land Cover, from Landsat satellites.</dd>
+        <dt>Resolution</dt><dd>30 metres to a pixel. One map for each calendar year; this is 2022.</dd>
+        <dt>Made to</dt><dd>Sort every pixel of the continent into a small number of classes.</dd>
+        <dt>Cannot hold</dt><dd>Difference within a class. <span id="landcover"></span></dd>
+        <dt>Status</dt><dd>Classified</dd>
+        <dt>Admitted by</dt><dd>The classification scheme, the year, Grace</dd>
+        <dt>Visibility</dt><dd>visible</dd>
+      </dl>
+    </details>
+
+    <details class="card">
+      <summary>Satellite: elevation</summary>
+      <figure><img src="img/seen_elevation.webp" loading="lazy" width="600" height="486"
+        alt="Elevation of the 5 km box as shades of grey, brighter where the land is higher. A valley runs through the box with higher ground on either side."></figure>
+      <dl>
+        <dt>Who made it</dt><dd>Geoscience Australia's 1 second digital elevation model, derived from the Shuttle
+        Radar Topography Mission.</dd>
+        <dt>Resolution</dt><dd>About 30 metres to a pixel. <span id="elevation"></span></dd>
+        <dt>Made to</dt><dd>Describe the shape of the land.</dd>
+        <dt>Cannot hold</dt><dd>Anything that has changed since the radar flew. Anything that moves.</dd>
+        <dt>Status</dt><dd>Measured once</dd>
+        <dt>Admitted by</dt><dd>The radar mission, Grace</dd>
+        <dt>Visibility</dt><dd>visible</dd>
+      </dl>
+    </details>
+
+    <details class="card">
+      <summary>The codec, this world's ear</summary>
+      <dl>
+        <dt>Who made it</dt><dd>Kumar, Seetharaman, Luebs, Kumar and Kumar at Descript, 2023: the Descript Audio
+        Codec. Its pretrained 24 kHz weights are used as they came. Nothing was trained here.</dd>
+        <dt>Resolution</dt><dd>75 moments a second, each described by 1,024 numbers. A clip's place on the sphere
+        comes from the average of those numbers over its ten seconds.</dd>
+        <dt>Made to</dt><dd>Compress audio into few numbers and rebuild something that sounds alike.</dd>
+        <dt>Cannot hold</dt><dd>The recording itself. See below.</dd>
+        <dt>Status</dt><dd>Pretrained elsewhere, used unchanged</dd>
+        <dt>Admitted by</dt><dd>Its makers' training data, a test on 20 clips, Grace's ear</dd>
+        <dt>Visibility</dt><dd>opaque: it shapes everything here, and its 1,024 numbers cannot be read</dd>
+      </dl>
+      <h3>What the ear drops</h3>
+      <p>For three clips: the recording, what the codec rebuilt, and the recording minus the rebuild. The remainder
+      is not faint. The codec re-makes the texture of a sound instead of copying it, so its hiss is new hiss that
+      looks and sounds alike but does not line up with the original, and subtracting one from the other removes
+      very little.</p>
+      <div id="dropped"></div>
+    </details>
+
+    <details class="card">
+      <summary>The sphere</summary>
+      <dl>
+        <dt>Who made it</dt><dd>Grace's build instruction and the code written from it.</dd>
+        <dt>Resolution</dt><dd>72 points: six for each month. 30 degrees of longitude to a month.</dd>
+        <dt>Made to</dt><dd>Give a listener a way to move through a year of sound.</dd>
+        <dt>How it was set</dt><dd>Longitude was set by the calendar. Latitude was set by the codec and one
+        statistic: how far a clip lies from the centre of its month, by rank. North and south follow an axis of
+        difference that has no name.</dd>
+        <dt>Cannot hold</dt><dd>Anything between its points. Anything that was not admitted. Half of it was never
+        recorded: May to October is sound assembled from the recorded half, and it lies closer to the equator
+        because what the model makes is nearer to what the model expects.</dd>
+        <dt>Status</dt><dd>Constructed</dd>
+        <dt>Admitted by</dt><dd>The calendar, the codec, one statistic, Grace</dd>
+        <dt>Visibility</dt><dd>visible</dd>
+      </dl>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p>This is one instance of a method. It does not represent the place, its Country or its custodians.
+  The recorder is not the place: its published position is deliberately imprecise, and lies about 69 km south of
+  central Canberra.</p>
+  <details>
+    <summary>Sources and licences</summary>
+    <p><strong>Recordings.</strong> Australian Acoustic Observatory: A Network to Monitor Biodiversity Project Team,
+    with funding from the Australian Government through the Australian Research Council (LE170100033) (2018).
+    Brisbane, QLD: QUT [<a href="https://www.acousticobservatory.org">www.acousticobservatory.org</a>]. Recorder
+    <a href="https://data.acousticobservatory.org/projects/1/sites/54">Scottsdale Wet A</a>, on land owned by Bush
+    Heritage Australia. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+    Changes made: ten-second excerpts were cut from the recordings and encoded for the web; the generated sounds
+    were assembled from those excerpts by a codec.</p>
+    <p>Access and use of the Observatory's data in any medium or format is entirely at your own risk. QUT, the
+    Participating Organisations and the Australian Research Council make no warranty about the data and accept no
+    liability for loss arising from its use.
+    <a href="https://acousticobservatory.org/data/data-submission-and-usage-terms/">Full terms</a>.</p>
+    <p>Roe, P., Truskinger, A., Vella, K., &amp; QUT Ecoacoustics. (2023). <em>Australian Acoustic Observatory data
+    portal</em> [Data set]. Queensland University of Technology.
+    <a href="https://doi.org/10.25912/RDF_1680244358806">https://doi.org/10.25912/RDF_1680244358806</a></p>
+    <p>Roe, P., Eichinski, P., Fuller, R. A., McDonald, P. G., Schwarzkopf, L., Towsey, M., Truskinger, A., Tucker,
+    D., &amp; Watson, D. M. (2021). The Australian Acoustic Observatory. <em>Methods in Ecology and Evolution,
+    12</em>(10), 1802–1808. <a href="https://doi.org/10.1111/2041-210X.13660">https://doi.org/10.1111/2041-210X.13660</a></p>
+    <p><strong>Satellite layers.</strong> Geoscience Australia, Digital Earth Australia: DEA Surface Reflectance
+    (Sentinel-2), DEA Land Cover (Landsat) and the 1 second SRTM Digital Elevation Model. CC BY 4.0. Contains
+    modified Copernicus Sentinel data 2021 to 2022.</p>
+    <p><strong>The codec.</strong> Kumar, R., Seetharaman, P., Luebs, A., Kumar, I., &amp; Kumar, K. (2023).
+    <em>High-fidelity audio compression with improved RVQGAN</em>. arXiv.
+    <a href="https://arxiv.org/abs/2306.06546">https://arxiv.org/abs/2306.06546</a></p>
+    <p><strong>Type.</strong> Instrument Serif and JetBrains Mono, SIL Open Font License 1.1, served from this site.</p>
+    <p>Design by Grace Turtle. The code was written with AI coding help and is licensed MPL 2.0.</p>
+  </details>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>
