@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Tenjo: un campo de futuros posibles</title>
+<style>
+  :root { --bg:#faf9f6; --ink:#1d1d1b; --soft:#5b5b57; --rule:#d9d6cf; --accent:#a8358e; --panel:#fff; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 20px 0 8px; }
+  .top { display:flex; justify-content:flex-end; }
+  h1 { font-size: clamp(1.45rem, 4.5vw, 2.1rem); line-height:1.2; margin: 4px 0 10px; font-weight:650; }
+  h2 { font-size: 1.25rem; line-height:1.3; margin: 0 0 12px; font-weight:650; }
+  h3 { font-size: 1rem; margin: 0 0 6px; font-weight:600; }
+  p { margin: 0 0 12px; }
+  .intro { max-width: 62ch; }
+  .notice { font-weight:650; border-left: 4px solid var(--accent); padding: 6px 12px; background:#f3e9f0; max-width: 62ch; }
+  section { padding: 36px 0; border-top: 1px solid var(--rule); }
+  .small { font-size:.875rem; color:var(--soft); }
+  .gap { background:#fff3c4; padding:0 2px; }
+  a { color: var(--accent); }
+  button, select, input { font: inherit; color: inherit; }
+  button { background:var(--panel); border:1px solid #8a8a85; border-radius:6px; padding:8px 14px; min-height:44px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  select, input[type=text], input[type=number] { width:100%; min-height:44px; padding:8px 10px; border:1px solid #8a8a85; border-radius:6px; background:var(--panel); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  label { display:block; font-size:.875rem; font-weight:600; margin-bottom:4px; }
+  .skip { position:absolute; left:-9999px; } .skip:focus { left:20px; top:10px; background:#fff; padding:8px; z-index:5; }
+  .selectors { display:grid; grid-template-columns: repeat(3, 1fr); gap:14px; margin: 16px 0 18px; }
+  .fieldrow { display:grid; grid-template-columns: minmax(0, 1fr) 300px; gap:32px; align-items:start; }
+  .chart { background:var(--panel); border:1px solid var(--rule); border-radius:6px; touch-action: pan-y; }
+  .chart svg { display:block; width:100%; }
+  .axis text { font-size:11px; fill:var(--soft); } .axis line { stroke:var(--rule); }
+  .line { fill:none; stroke:#555; stroke-width:1; opacity:.2; transition: opacity .15s, stroke-width .15s; }
+  .mark { fill:#555; stroke:none; opacity:.25; }
+  .line.strong { stroke:var(--accent); stroke-width:1.6; opacity:.75; } .mark.strong { fill:var(--accent); opacity:.9; }
+  .line.focus { stroke:var(--accent); stroke-width:3.2; opacity:1; } .mark.focus { fill:var(--ink); opacity:1; }
+  @media (prefers-reduced-motion: reduce) { .line { transition:none; } }
+  .readout { min-height: 3.2em; margin: 10px 0; padding:8px 12px; border-left:3px solid var(--rule); }
+  .sentence { font-size:1.1rem; font-weight:600; max-width: 62ch; }
+  .grid { display:grid; grid-template-columns: repeat(8, 1fr); gap:2px; margin: 8px 0; }
+  .cell { aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:10px; }
+  input[type=range] { width:100%; accent-color: var(--accent); min-height:32px; }
+  table { border-collapse: collapse; width:100%; font-size:.9rem; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  th { font-weight:600; font-size:.8rem; color:var(--soft); }
+  td.num { font-variant-numeric: tabular-nums; white-space:nowrap; }
+  .tablewrap { overflow-x:auto; }
+  .status { display:inline-block; font-size:.78rem; font-weight:600; border:1px solid currentColor; border-radius:99px; padding:1px 9px; white-space:nowrap; }
+  .status.participant { color:var(--accent); } .status.withheld { border-style:dashed; }
+  dl.legend { display:grid; grid-template-columns: max-content 1fr; gap:8px 14px; margin: 0 0 20px; font-size:.9rem; }
+  dl.legend dd { margin:0; }
+  ul.plain { list-style:none; padding:0; margin:0; } ul.plain li { padding:10px 0; border-bottom:1px solid var(--rule); }
+  form { display:grid; grid-template-columns: 1fr 1fr; gap:14px; max-width: 760px; }
+  form .wide { grid-column: 1 / -1; }
+  .actions { display:flex; gap:12px; flex-wrap:wrap; }
+  .error { color:#a11919; font-weight:600; min-height:1.4em; }
+  details summary { cursor:pointer; padding:8px 0; color:var(--accent); }
+  footer { border-top:1px solid var(--rule); padding: 28px 0 48px; }
+  @media (max-width: 760px) {
+    .fieldrow { grid-template-columns: minmax(0, 1fr); } .selectors, form { grid-template-columns: 1fr; }
+    #values thead { display:none; } #values tr { display:block; padding:10px 0; border-bottom:1px solid var(--rule); }
+    #values td { display:block; border:0; padding:2px 0; } #values td[data-h]::before { content: attr(data-h) ": "; color:var(--soft); font-size:.8rem; }
+    dl.legend { grid-template-columns: 1fr; gap:2px; } dl.legend dd { margin-bottom:10px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#field" data-t="skip"></a>
+<div class="wrap">
+<header>
+  <div class="top"><button id="lang" type="button"></button></div>
+  <h1 data-t="title"></h1>
+  <p class="intro" data-t="intro"></p>
+  <p class="notice" data-t="notice"></p>
+</header>
+
+<main>
+<section id="field" aria-labelledby="q">
+  <h2 id="q" data-t="question"></h2>
+  <p class="small" data-t="fieldHelp"></p>
+  <div class="selectors">
+    <div><label for="sel-dc" data-t="axis_dc"></label><select id="sel-dc" data-axis="dc"></select></div>
+    <div><label for="sel-climate" data-t="axis_climate"></label><select id="sel-climate" data-axis="climate"></select></div>
+    <div><label for="sel-community" data-t="axis_community"></label><select id="sel-community" data-axis="community"></select></div>
+  </div>
+  <div class="fieldrow">
+    <div>
+      <h3 id="coverTitle" data-t="coverTitle"></h3>
+      <div class="chart" id="coverChart" tabindex="0" role="group" aria-labelledby="coverTitle" aria-describedby="coverDesc keysHelp"></div>
+      <p class="small" id="keysHelp" data-t="keysHelp"></p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <p class="sentence" id="sentence" aria-live="polite"></p>
+      <p class="small" id="coverDesc"></p>
+      <details><summary data-t="tableSummary"></summary><div class="tablewrap"><table id="futuresTable"></table></div></details>
+    </div>
+    <div>
+      <h3 data-t="gridTitle"></h3>
+      <p class="small" data-t="gridNote"></p>
+      <div class="grid" id="grid" role="img"></div>
+      <label for="year"><span data-t="yearLabel"></span>: <output id="yearOut"></output></label>
+      <input id="year" type="range" min="2027" max="2040" step="1" value="2040">
+      <p class="small" id="gridCaption" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="waterTitle">
+  <h2 id="waterTitle" data-t="waterTitle"></h2>
+  <p class="small" data-t="waterNote"></p>
+  <div class="chart" id="waterChart" tabindex="0" role="group" aria-labelledby="waterTitle" aria-describedby="waterDesc"></div>
+  <p class="small" id="waterDesc"></p>
+</section>
+
+<section aria-labelledby="valuesTitle">
+  <h2 id="valuesTitle" data-t="valuesTitle"></h2>
+  <p data-t="valuesIntro" class="intro"></p>
+  <dl class="legend" id="legend"></dl>
+  <div class="tablewrap"><table id="values"></table></div>
+</section>
+
+<section aria-labelledby="notTitle">
+  <h2 id="notTitle" data-t="notTitle"></h2>
+  <ul class="plain" id="notList"></ul>
+</section>
+
+<section aria-labelledby="addTitle">
+  <h2 id="addTitle" data-t="addTitle"></h2>
+  <p class="intro" data-t="addIntro"></p>
+  <p class="intro"><strong data-t="memory"></strong></p>
+  <form id="addForm" novalidate>
+    <div class="wide"><label for="fKey" data-t="fKey"></label><select id="fKey"></select></div>
+    <div><label for="fValue" data-t="fValue"></label><input id="fValue" type="number" step="any" inputmode="decimal" aria-describedby="fHint"><span class="small" id="fHint"></span></div>
+    <div><label for="fName" data-t="fName"></label><input id="fName" type="text" maxlength="60" autocomplete="off"></div>
+    <div class="wide"><label for="fWhy" data-t="fWhy"></label><input id="fWhy" type="text" maxlength="200" autocomplete="off"></div>
+    <p class="error wide" id="fError" role="alert"></p>
+    <div class="actions wide"><button class="primary" type="submit" data-t="fSubmit"></button><button type="button" id="restore" data-t="fRestore"></button></div>
+  </form>
+  <h3 style="margin-top:28px" data-t="recordTitle"></h3>
+  <ul class="plain" id="record" aria-live="polite"></ul>
+</section>
+
+<section aria-labelledby="listenTitle">
+  <h2 id="listenTitle" data-t="listenTitle"></h2>
+  <!-- Step 7. Replace the bracket with a link once the sounding room has its address. No audio is embedded here. -->
+  <p><span class="gap" data-t="listenAddress"></span></p>
+</section>
+</main>
+
+<footer><p class="small" data-th="footer"></p></footer>
+</div>
+
+<script>
+'use strict';
+/* ================================================================
+   THE MODEL. Everything the model uses is in ASSUMPTIONS.
+   Nothing here is measured. Water is in relative units: 1.0 is the
+   rain of an ordinary year in the "as now" climate.
+   ================================================================ */
+const SOURCE = 'Grace Turtle, December 2026';
+const ASSUMPTIONS = {
+  startCover:           { value: 0.4,  source: SOURCE, status: 'assumed', min: 0, max: 1,       name: { es: 'Cobertura vegetal inicial de cada parcela (0 a 1)', en: 'Starting plant cover of each patch (0 to 1)' } },
+  waterNeeded:          { value: 0.9,  source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Agua que una parcela necesita en un año para crecer', en: 'Water a patch needs in a year to grow' } },
+  growthRate:           { value: 0.5,  source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Qué tan rápido crece la cobertura cuando sobra agua', en: 'How fast cover grows when water is above the need' } },
+  declineRate:          { value: 0.4,  source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Qué tan rápido cae la cobertura cuando falta agua', en: 'How fast cover falls when water is below the need' } },
+  neighbourEffect:      { value: 0.5,  source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Impulso al crecimiento por la cobertura de las parcelas vecinas', en: 'Boost to growth from the cover of neighbouring patches' } },
+  noise:                { value: 0.02, source: SOURCE, status: 'assumed', min: 0, max: 0.2,     name: { es: 'Variación aleatoria anual por parcela', en: 'Random yearly variation per patch' } },
+  rain_wetter:          { value: 1.15, source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Lluvia anual, clima más húmedo', en: 'Yearly rainfall, wetter climate' } },
+  rain_now:             { value: 1.0,  source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Lluvia anual, clima como ahora', en: 'Yearly rainfall, climate as now' } },
+  rain_drier:           { value: 0.95, source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Lluvia anual, clima más seco', en: 'Yearly rainfall, drier climate' } },
+  dryChance_wetter:     { value: 0.1,  source: SOURCE, status: 'assumed', min: 0, max: 1,       name: { es: 'Probabilidad de un año seco, clima más húmedo', en: 'Chance of a dry year, wetter climate' } },
+  dryChance_now:        { value: 0.2,  source: SOURCE, status: 'assumed', min: 0, max: 1,       name: { es: 'Probabilidad de un año seco, clima como ahora', en: 'Chance of a dry year, climate as now' } },
+  dryChance_drier:      { value: 0.35, source: SOURCE, status: 'assumed', min: 0, max: 1,       name: { es: 'Probabilidad de un año seco, clima más seco con más años de El Niño', en: 'Chance of a dry year, drier climate with more El Niño years' } },
+  dryYearFactor:        { value: 0.6,  source: SOURCE, status: 'assumed', min: 0, max: 1,       name: { es: 'Fracción de la lluvia que cae en un año seco', en: 'Share of rainfall that falls in a dry year' } },
+  year_announced:       { value: 2028, source: SOURCE, status: 'assumed', min: 2028, max: 2040, name: { es: 'Año en que el centro de datos empieza a presionar el agua, si se construye como se anunció (el modelo no conoce la fecha real)', en: 'Year the data centre starts to press on water, if built as announced (the model does not hold the real date)' } },
+  year_delayed:         { value: 2031, source: SOURCE, status: 'assumed', min: 2028, max: 2040, name: { es: 'Año en que empieza a presionar el agua, si se aplaza', en: 'Year it starts to press on water, if delayed' } },
+  pressure_built:       { value: 0.1,  source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Presión sobre el agua compartida, centro de datos construido', en: 'Pressure on shared water, data centre built' } },
+  pressure_scaled:      { value: 0.2,  source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Presión sobre el agua compartida, centro de datos ampliado', en: 'Pressure on shared water, data centre scaled up' } },
+  retain_now:           { value: 0,    source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Agua que la tierra retiene, respuesta como ahora', en: 'Water the land retains, response as now' } },
+  retain_conservation:  { value: 0.08, source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Agua que la tierra retiene, respuesta de conservación', en: 'Water the land retains, conservation response' } },
+  retain_regenerative:  { value: 0.16, source: SOURCE, status: 'assumed', min: 0, max: 2,       name: { es: 'Agua que la tierra retiene, respuesta regenerativa', en: 'Water the land retains, regenerative response' } },
+  recover_now:          { value: 1,    source: SOURCE, status: 'assumed', min: 0, max: 5,       name: { es: 'Velocidad de recuperación de la cobertura, respuesta como ahora', en: 'Speed of cover recovery, response as now' } },
+  recover_conservation: { value: 1.3,  source: SOURCE, status: 'assumed', min: 0, max: 5,       name: { es: 'Velocidad de recuperación, respuesta de conservación', en: 'Speed of cover recovery, conservation response' } },
+  recover_regenerative: { value: 1.6,  source: SOURCE, status: 'assumed', min: 0, max: 5,       name: { es: 'Velocidad de recuperación, respuesta regenerativa', en: 'Speed of cover recovery, regenerative response' } }
+};
+
+// The three scenario axes: 4 x 3 x 3 = 36 futures, each run with 3 seeds = 108 runs.
+const AXES = {
+  dc:        ['none', 'delayed', 'announced', 'scaled'],
+  climate:   ['wetter', 'now', 'drier'],
+  community: ['now', 'conservation', 'regenerative']
+};
+const SEEDS = [1, 2, 3];
+const FIRST_YEAR = 2027, LAST_YEAR = 2040;
+const COLS = 8, ROWS = 5;
+
+// A small seeded random number generator (mulberry32), so a run can be repeated exactly.
+function makeRandom(seed) {
+  let s = seed >>> 0;
+  return function () {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// The patches above, below, left and right of patch i in the 8 by 5 grid.
+function neighbours(i) {
+  const col = i % COLS, row = Math.floor(i / COLS), list = [];
+  if (col > 0) list.push(i - 1);
+  if (col < COLS - 1) list.push(i + 1);
+  if (row > 0) list.push(i - COLS);
+  if (row < ROWS - 1) list.push(i + COLS);
+  return list;
+}
+const mean = list => list.reduce((sum, x) => sum + x, 0) / list.length;
+const clamp = x => Math.max(0, Math.min(1, x));
+
+// One run of one future. Returns, for each year: average cover, water, and the 40 patches.
+function runFuture(dc, climate, community, seed) {
+  const A = key => ASSUMPTIONS[key].value;
+  const random = makeRandom(seed);
+  const pressure = dc === 'none' ? 0 : dc === 'scaled' ? A('pressure_scaled') : A('pressure_built');
+  const arrives = dc === 'delayed' ? A('year_delayed') : A('year_announced');
+  let patches = new Array(COLS * ROWS).fill(A('startCover'));
+  const run = { cover: [mean(patches)], water: [null], patches: [patches], threshold: null };
+
+  for (let year = FIRST_YEAR + 1; year <= LAST_YEAR; year++) {
+    // Water this year: rainfall, minus pressure from the data centre, plus what the community's response retains.
+    const dryYear = random() < A('dryChance_' + climate);
+    const rainfall = A('rain_' + climate) * (dryYear ? A('dryYearFactor') : 1);
+    const water = rainfall - (dc !== 'none' && year >= arrives ? pressure : 0) + A('retain_' + community);
+    const balance = water - A('waterNeeded');
+
+    // Each patch grows if there is enough water and falls if there is not.
+    patches = patches.map((cover, i) => {
+      const nearby = mean(neighbours(i).map(j => patches[j]));
+      const change = balance > 0
+        ? A('growthRate') * A('recover_' + community) * balance * (1 - cover) * (1 + A('neighbourEffect') * nearby)
+        : A('declineRate') * balance * cover;
+      return clamp(cover + change + A('noise') * (random() * 2 - 1));
+    });
+    run.cover.push(mean(patches));
+    run.water.push(water);
+    run.patches.push(patches);
+
+    // Threshold: the first year in which average cover has fallen three years in a row.
+    const c = run.cover, n = c.length - 1;
+    if (run.threshold === null && n >= 3 && c[n] < c[n - 1] && c[n - 1] < c[n - 2] && c[n - 2] < c[n - 3]) run.threshold = year;
+  }
+  return run;
+}
+
+// All 36 futures, and all 108 runs.
+const FUTURES = [];
+AXES.dc.forEach(dc => AXES.climate.forEach(climate => AXES.community.forEach(community => FUTURES.push({ dc, climate, community }))));
+function runAll() {
+  const runs = [];
+  FUTURES.forEach((future, f) => SEEDS.forEach(seed =>
+    runs.push(Object.assign({ f, seed }, future, runFuture(future.dc, future.climate, future.community, seed)))));
+  return runs;
+}
+
+/* ================================================================
+   THE PAGE. Text in two languages, then drawing and the form.
+   ================================================================ */
+const THRESHOLD_BEFORE = 2035;
+const TEXT = {
+  es: {
+    langButton: 'English', skip: 'Ir al campo de futuros',
+    title: 'Tenjo: un campo de futuros posibles',
+    intro: 'Un modelo pequeño y situado del territorio de Fundación Organizmo. Muestra muchos futuros posibles, uno al lado del otro. Tú puedes cambiar los supuestos y agregar lo que sabes.',
+    notice: 'Prototipo. Todos los valores son supuestos. No es un pronóstico.',
+    question: '¿Qué sostiene la [renaturalización] del territorio de Organizmo, y qué la pone en riesgo?',
+    fieldHelp: 'Cada línea es una corrida del modelo: 36 futuros, cada uno corrido 3 veces. Ninguna línea es el pronóstico y no se promedian. Elige opciones para resaltar los futuros que coinciden.',
+    axis_dc: 'Centro de datos', axis_climate: 'Clima', axis_community: 'Respuesta de la comunidad', all: 'Todos',
+    opt: { dc: { none: 'No se construye', delayed: 'Aplazado a {y}', announced: 'Construido como se anunció', scaled: 'Ampliado' },
+           climate: { wetter: 'Más húmedo', now: 'Como ahora', drier: 'Más seco, con más años de El Niño' },
+           community: { now: 'Como ahora', conservation: 'Conservación', regenerative: 'Regenerativa' } },
+    phrase: { dc: { none: 'no construido', delayed: 'aplazado a {y}', announced: 'construido como se anunció', scaled: 'ampliado' },
+              climate: { wetter: 'más húmedo', now: 'como ahora', drier: 'más seco' },
+              community: { now: 'como ahora', conservation: 'de conservación', regenerative: 'regenerativa' } },
+    axisWord: { dc: 'centro de datos', climate: 'clima', community: 'respuesta de la comunidad' }, or: ' o ',
+    oneYes: 'El futuro seleccionado cruza un umbral antes de {y}.', oneNo: 'El futuro seleccionado no cruza un umbral antes de {y}.',
+    coverTitle: 'Cobertura vegetal promedio de las 40 parcelas (0 a 1), por año',
+    keysHelp: 'Toca o pasa el cursor sobre una línea. Con teclado: enfoca el gráfico y usa las flechas arriba y abajo para recorrer las líneas.',
+    readoutEmpty: 'Toca o enfoca una línea para ver qué futuro es.',
+    readout: '{dc} · {climate} · {community} · corrida {seed} de 3. Cobertura en 2040: {v}. {th} Estado: modelado, a partir de supuestos.',
+    crosses: 'Cruza un umbral en {y}.', noCross: 'No cruza un umbral.',
+    sentenceNone: 'Ninguno de los {m} futuros {sel}cruza un umbral antes de {y}.',
+    sentence: '{n} de {m} futuros {sel}cruzan un umbral antes de {y}.', sentenceOne: '1 de {m} futuros {sel}cruza un umbral antes de {y}.',
+    selWord: 'seleccionados ',
+    sharedAll: 'Los {n} tienen: {list}.', sharedOne: 'Ese futuro tiene: {list}.', sharedNone: 'Están repartidos por todas las opciones de los tres ejes.', sharedEvery: 'Son todos los futuros seleccionados.',
+    sentenceNote: 'Un umbral es el primer año en que la cobertura ha caído tres años seguidos (marcado con un punto). Un futuro cuenta si lo cruza en al menos una de sus tres corridas. Fuente: este modelo. Estado: modelado, a partir de supuestos.',
+    coverDesc: 'Descripción del gráfico: {k} líneas {sel}de 108, de 2027 a 2040. Todas empiezan en {s}. En 2040 van de {lo} a {hi}. {t} de ellas cruzan un umbral.',
+    waterDesc: 'Descripción del gráfico: {k} líneas {sel}de 108, de 2028 a 2040. El agua anual va de {lo} a {hi}, en unidades relativas donde 1 es la lluvia de un año corriente. Fuente: este modelo. Estado: modelado, a partir de supuestos.',
+    tableSummary: 'Ver los 36 futuros como tabla',
+    thFuture: 'Futuro', thCover: 'Cobertura en 2040, corridas 1, 2 y 3', thThreshold: 'Año del umbral, corridas 1, 2 y 3', none: 'ninguno',
+    gridTitle: 'Las 40 parcelas del modelo',
+    gridNote: 'Diagrama de las parcelas del modelo. No es un mapa del territorio.',
+    yearLabel: 'Año',
+    gridCaption: '{future}, corrida {seed} de 3. En {y}: cobertura promedio {v}, de {lo} a {hi} entre parcelas. Estado: modelado.',
+    waterTitle: 'Agua disponible para la tierra, por año',
+    waterNote: 'Una segunda medida, con los mismos selectores. Lluvia, menos la presión del centro de datos, más lo que retiene la respuesta de la comunidad. Unidades relativas: 1 es la lluvia de un año corriente en el clima «como ahora».',
+    valuesTitle: 'De dónde viene cada valor',
+    valuesIntro: 'Estos son todos los valores que usa el modelo. En este prototipo casi todo es supuesto: nadie los midió. El agua está en unidades relativas, no en litros ni en milímetros.',
+    thName: 'Valor', thValue: 'Cantidad', thSource: 'Fuente', thStatus: 'Estado',
+    status: { recorded: 'Registrado', modelled: 'Modelado', assumed: 'Supuesto', withheld: 'Reservado o no conocido', participant: 'Agregado por participante' },
+    statusWhy: { recorded: 'medido o documentado, con un enlace.', modelled: 'calculado por este modelo.', assumed: 'elegido por una persona para que el modelo corra.', withheld: 'existe o importa, y el modelo no lo contiene.', participant: 'cambiado en esta página por alguien que sabe algo.' },
+    count: '{n} en esta página', sourceDefault: 'Grace Turtle, diciembre de 2026', anon: 'Participante sin nombre',
+    notTitle: 'Lo que el modelo no contiene',
+    notItems: [
+      ['El uso de agua del centro de datos.', 'No ha sido divulgado por el desarrollador.'],
+      ['Los nacimientos y pozos dentro y alrededor del territorio.', 'No están en ningún mapa público.'],
+      ['La demanda de electricidad de Tenjo.', 'No hay una cifra pública a nivel municipal.'],
+      ['[Lo que Organizmo haya decidido dejar fuera.', 'Reservado por la comunidad.]']
+    ], reason: 'Razón',
+    addTitle: 'Agrega lo que sabes',
+    addIntro: 'Elige un supuesto, pon un valor nuevo y di por qué. El modelo vuelve a correr los 108 futuros y el cambio queda en el registro.',
+    memory: 'Lo que agregas se queda en esta página y se borra al recargar.',
+    fKey: 'Supuesto', fValue: 'Valor nuevo', fWhy: 'Por qué (una línea)', fName: 'Tu nombre (opcional)',
+    fSubmit: 'Agregar y volver a correr', fRestore: 'Restaurar los supuestos iniciales',
+    fHint: 'Ahora: {v}. Entre {min} y {max}.',
+    errValue: 'Escribe un número entre {min} y {max}.', errYear: 'Escribe un año entero entre {min} y {max}.', errWhy: 'Escribe una línea sobre por qué.', errSame: 'Ese ya es el valor actual.',
+    recordTitle: 'Registro de cambios', recordEmpty: 'Todavía no hay cambios.',
+    recordItem: '{date}. {name} cambió «{what}» de {from} a {to}. Razón: {why}',
+    recordRestore: '{date}. Se restauraron los supuestos iniciales.',
+    listenTitle: 'Escucha el territorio', listenAddress: '[dirección de la sala sonora]',
+    footer: 'Hecho por Grace Turtle con Fundación Organizmo, Tenjo. Parallel Studio es aliado. <span class="gap">[Licencia]</span>. Código: <span class="gap">[dirección del repositorio]</span>. Esta página no recoge ningún dato.'
+  },
+  en: {
+    langButton: 'Español', skip: 'Skip to the field of futures',
+    title: 'Tenjo: a field of possible futures',
+    intro: 'A small, situated model of the land held by Fundación Organizmo. It shows many possible futures side by side. You can change the assumptions and add what you know.',
+    notice: 'Prototype. All values are assumed. This is not a forecast.',
+    question: 'What sustains the [rewilding] of Organizmo’s land, and what puts it at risk?',
+    fieldHelp: 'Each line is one run of the model: 36 futures, each run 3 times. No line is the forecast and they are never averaged. Choose options to bring out the futures that match.',
+    axis_dc: 'Data centre', axis_climate: 'Climate', axis_community: 'Community response', all: 'All',
+    opt: { dc: { none: 'Not built', delayed: 'Delayed to {y}', announced: 'Built as announced', scaled: 'Scaled up' },
+           climate: { wetter: 'Wetter', now: 'As now', drier: 'Drier, with more El Niño years' },
+           community: { now: 'As now', conservation: 'Conservation', regenerative: 'Regenerative' } },
+    phrase: { dc: { none: 'not built', delayed: 'delayed to {y}', announced: 'built as announced', scaled: 'scaled up' },
+              climate: { wetter: 'wetter', now: 'as now', drier: 'drier' },
+              community: { now: 'as now', conservation: 'conservation', regenerative: 'regenerative' } },
+    axisWord: { dc: 'data centre', climate: 'climate', community: 'community response' }, or: ' or ',
+    oneYes: 'The selected future crosses a threshold before {y}.', oneNo: 'The selected future does not cross a threshold before {y}.',
+    coverTitle: 'Average plant cover across the 40 patches (0 to 1), by year',
+    keysHelp: 'Touch or hover over a line. By keyboard: focus the chart and use the up and down arrows to step through the lines.',
+    readoutEmpty: 'Touch or focus a line to see which future it is.',
+    readout: '{dc} · {climate} · {community} · run {seed} of 3. Cover in 2040: {v}. {th} Status: modelled, from assumptions.',
+    crosses: 'Crosses a threshold in {y}.', noCross: 'Does not cross a threshold.',
+    sentenceNone: 'None of the {m} {sel}futures crosses a threshold before {y}.',
+    sentence: '{n} of {m} {sel}futures cross a threshold before {y}.', sentenceOne: '1 of {m} {sel}futures crosses a threshold before {y}.',
+    selWord: 'selected ',
+    sharedAll: 'All {n} have: {list}.', sharedOne: 'That future has: {list}.', sharedNone: 'They are spread across every option on all three axes.', sharedEvery: 'That is every selected future.',
+    sentenceNote: 'A threshold is the first year in which cover has fallen three years in a row (shown as a dot). A future counts if it crosses in at least one of its three runs. Source: this model. Status: modelled, from assumptions.',
+    coverDesc: 'Chart description: {k} {sel}lines of 108, from 2027 to 2040. All start at {s}. In 2040 they range from {lo} to {hi}. {t} of them cross a threshold.',
+    waterDesc: 'Chart description: {k} {sel}lines of 108, from 2028 to 2040. Yearly water ranges from {lo} to {hi}, in relative units where 1 is the rain of an ordinary year. Source: this model. Status: modelled, from assumptions.',
+    tableSummary: 'See the 36 futures as a table',
+    thFuture: 'Future', thCover: 'Cover in 2040, runs 1, 2 and 3', thThreshold: 'Threshold year, runs 1, 2 and 3', none: 'none',
+    gridTitle: 'The model’s 40 patches',
+    gridNote: 'A diagram of the model’s patches. It is not a map of the land.',
+    yearLabel: 'Year',
+    gridCaption: '{future}, run {seed} of 3. In {y}: average cover {v}, from {lo} to {hi} across patches. Status: modelled.',
+    waterTitle: 'Water available to the land, by year',
+    waterNote: 'A second measure, sharing the same selectors. Rainfall, minus pressure from the data centre, plus what the community’s response retains. Relative units: 1 is the rain of an ordinary year in the “as now” climate.',
+    valuesTitle: 'Where each value comes from',
+    valuesIntro: 'These are all the values the model uses. In this prototype almost everything is assumed: nobody measured them. Water is in relative units, not litres or millimetres.',
+    thName: 'Value', thValue: 'Amount', thSource: 'Source', thStatus: 'Status',
+    status: { recorded: 'Recorded', modelled: 'Modelled', assumed: 'Assumed', withheld: 'Withheld or not known', participant: 'Added by a participant' },
+    statusWhy: { recorded: 'measured or documented, with a link.', modelled: 'computed by this model.', assumed: 'chosen by a person to make the model run.', withheld: 'exists or matters, and the model does not hold it.', participant: 'changed on this page by someone who knows something.' },
+    count: '{n} on this page', sourceDefault: SOURCE, anon: 'Unnamed participant',
+    notTitle: 'What the model does not hold',
+    notItems: [
+      ['The data centre’s water use.', 'Not disclosed by the developer.'],
+      ['Springs and wells on and around the land.', 'Not in any public map.'],
+      ['Tenjo’s electricity demand.', 'No public figure at municipal level.'],
+      ['[Anything Organizmo has chosen to keep out.', 'Withheld by the community.]']
+    ], reason: 'Reason',
+    addTitle: 'Add what you know',
+    addIntro: 'Pick an assumption, give a new value and say why. The model runs all 108 futures again and the change goes into the record.',
+    memory: 'What you add stays on this page and is cleared when you reload.',
+    fKey: 'Assumption', fValue: 'New value', fWhy: 'Why (one line)', fName: 'Your name (optional)',
+    fSubmit: 'Add and run again', fRestore: 'Restore the starting assumptions',
+    fHint: 'Now: {v}. Between {min} and {max}.',
+    errValue: 'Enter a number between {min} and {max}.', errYear: 'Enter a whole year between {min} and {max}.', errWhy: 'Write one line on why.', errSame: 'That is already the current value.',
+    recordTitle: 'Record of changes', recordEmpty: 'No changes yet.',
+    recordItem: '{date}. {name} changed “{what}” from {from} to {to}. Reason: {why}',
+    recordRestore: '{date}. The starting assumptions were restored.',
+    listenTitle: 'Listen to the territory', listenAddress: '[address of the sounding room]',
+    footer: 'Made by Grace Turtle with Fundación Organizmo, Tenjo. Parallel Studio is a partner. <span class="gap">[Licence]</span>. Source: <span class="gap">[repository address]</span>. No data is collected by this page.'
+  }
+};
+
+// State lives in memory only. Nothing is stored and nothing is sent anywhere.
+const STARTING = JSON.parse(JSON.stringify(ASSUMPTIONS));
+const state = { lang: 'es', pick: { dc: 'all', climate: 'all', community: 'all' }, focus: null, year: LAST_YEAR, record: [] };
+let RUNS = runAll();
+
+const $ = id => document.getElementById(id);
+const T = () => TEXT[state.lang];
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
+const num = (v, d) => Number(v).toLocaleString(state.lang, { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : 3, useGrouping: false });
+const plain = v => num(v, 0);
+const el = (tag, attrs, text) => { const e = document.createElement(tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const optText = (axis, o, kind) => fill(T()[kind || 'opt'][axis][o], { y: ASSUMPTIONS.year_delayed.value });
+const futureText = r => ['dc', 'climate', 'community'].map(a => T()['axis_' + a] + ': ' + optText(a, r[a])).join(' · ');
+const anyPicked = () => Object.values(state.pick).some(v => v !== 'all');
+const matches = r => Object.keys(state.pick).every(a => state.pick[a] === 'all' || state.pick[a] === r[a]);
+const pool = () => RUNS.map((r, i) => i).filter(i => matches(RUNS[i]));
+
+// ---------- Charts ----------
+const charts = { cover: { box: $('coverChart'), paths: [], marks: [] }, water: { box: $('waterChart'), paths: [], marks: [] } };
+
+function drawChart(key) {
+  const ch = charts[key], W = Math.max(280, ch.box.clientWidth), H = Math.round(Math.max(240, Math.min(430, W * 0.62)));
+  const m = { l: 36, r: 14, t: 12, b: 28 }, n = LAST_YEAR - FIRST_YEAR;
+  const top = key === 'cover' ? 1 : Math.max(1, Math.ceil(Math.max(...RUNS.map(r => Math.max(...r.water.slice(1)))) * 2) / 2);
+  const bottom = key === 'cover' ? 0 : Math.min(0, Math.floor(Math.min(...RUNS.map(r => Math.min(...r.water.slice(1)))) * 2) / 2);
+  const x = i => m.l + (i / n) * (W - m.l - m.r), y = v => m.t + (1 - (v - bottom) / (top - bottom)) * (H - m.t - m.b);
+  Object.assign(ch, { x, y, W, H, m, top, bottom });
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, height: H, 'aria-hidden': 'true', focusable: 'false' });
+  const axis = svgEl('g', { class: 'axis' });
+  const stepY = key === 'cover' ? 0.25 : 0.5;
+  for (let v = bottom; v <= top + 1e-9; v += stepY) {
+    axis.appendChild(svgEl('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
+    const t = svgEl('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end' }); t.textContent = num(v, 0); axis.appendChild(t);
+  }
+  const stepX = W < 520 ? 3 : 1;
+  for (let i = 0; i <= n; i++) if ((n - i) % stepX === 0) {
+    const t = svgEl('text', { x: x(i), y: H - 9, 'text-anchor': 'middle' }); t.textContent = FIRST_YEAR + i; axis.appendChild(t);
+  }
+  svg.appendChild(axis);
+  ch.paths = RUNS.map(r => {
+    const d = r[key].map((v, i) => v === null ? '' : (d0(r[key], i) ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+    return svg.appendChild(svgEl('path', { d, class: 'line' }));
+  });
+  ch.marks = RUNS.map(r => key === 'cover' && r.threshold
+    ? svg.appendChild(svgEl('circle', { cx: x(r.threshold - FIRST_YEAR), cy: y(r.cover[r.threshold - FIRST_YEAR]), r: 3, class: 'mark' })) : null);
+  ch.box.replaceChildren(svg);
+  ch.svg = svg;
+}
+const d0 = (list, i) => i === 0 || list[i - 1] === null;
+
+// Make matching lines strong, leave the rest faint, and bring the focused line to the front.
+function styleLines() {
+  const strong = anyPicked();
+  Object.values(charts).forEach(ch => {
+    const order = RUNS.map((r, i) => i).sort((a, b) => rank(a) - rank(b));
+    order.forEach(i => [ch.paths[i], ch.marks[i]].forEach((node, isMark) => {
+      if (!node) return;
+      node.setAttribute('class', (isMark ? 'mark' : 'line') + (strong && matches(RUNS[i]) ? ' strong' : '') + (i === state.focus ? ' focus' : ''));
+      ch.svg.appendChild(node);
+    }));
+  });
+  function rank(i) { return i === state.focus ? 2 : strong && matches(RUNS[i]) ? 1 : 0; }
+}
+
+function nearestRun(key, evt) {
+  const ch = charts[key], box = ch.svg.getBoundingClientRect(), n = LAST_YEAR - FIRST_YEAR;
+  const px = (evt.clientX - box.left) * ch.W / box.width, py = (evt.clientY - box.top) * ch.H / box.height;
+  let i = Math.round((px - ch.m.l) / (ch.W - ch.m.l - ch.m.r) * n);
+  i = Math.max(key === 'water' ? 1 : 0, Math.min(n, i));
+  let best = null, bestDist = Infinity;
+  pool().forEach(r => { const dist = Math.abs(ch.y(RUNS[r][key][i]) - py); if (dist < bestDist) { bestDist = dist; best = r; } });
+  return best;
+}
+function setFocus(i) { if (i === null || i === state.focus) return; state.focus = i; styleLines(); drawReadout(); drawGrid(); }
+
+Object.keys(charts).forEach(key => {
+  const box = charts[key].box;
+  ['pointermove', 'pointerdown'].forEach(type => box.addEventListener(type, e => setFocus(nearestRun(key, e))));
+  box.addEventListener('keydown', e => {
+    const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
+    if (!step && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    const last = LAST_YEAR - FIRST_YEAR, list = pool().sort((a, b) => RUNS[b][key][last] - RUNS[a][key][last] || a - b);
+    const at = list.indexOf(state.focus);
+    setFocus(list[e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : at < 0 ? 0 : Math.max(0, Math.min(list.length - 1, at + step))]);
+  });
+});
+
+// ---------- Text under the chart ----------
+function drawReadout() {
+  const r = RUNS[state.focus];
+  $('readout').textContent = !r ? T().readoutEmpty : fill(T().readout, {
+    dc: T().axis_dc + ': ' + optText('dc', r.dc), climate: T().axis_climate + ': ' + optText('climate', r.climate),
+    community: T().axis_community + ': ' + optText('community', r.community), seed: r.seed, v: num(r.cover[r.cover.length - 1]),
+    th: r.threshold ? fill(T().crosses, { y: r.threshold }) : T().noCross });
+}
+
+// The sentence is computed from the runs every time. Nothing in it is fixed.
+function drawSentence() {
+  const sel = anyPicked() ? T().selWord : '';
+  const selected = FUTURES.map((f, i) => i).filter(i => matches(FUTURES[i]));
+  const crossing = selected.filter(i => RUNS.some(r => r.f === i && r.threshold && r.threshold < THRESHOLD_BEFORE));
+  const base = { n: crossing.length, m: selected.length, y: THRESHOLD_BEFORE, sel };
+  let text = fill(selected.length === 1 ? (crossing.length ? T().oneYes : T().oneNo)
+    : crossing.length === 0 ? T().sentenceNone : crossing.length === 1 ? T().sentenceOne : T().sentence, base);
+  if (crossing.length > 0) {
+    // What do the crossing futures have in common that the other selected futures do not?
+    const parts = [];
+    Object.keys(AXES).forEach(axis => {
+      const present = AXES[axis].filter(o => crossing.some(i => FUTURES[i][axis] === o));
+      const available = AXES[axis].filter(o => selected.some(i => FUTURES[i][axis] === o));
+      const names = present.map(o => optText(axis, o, 'phrase'));
+      if (present.length < available.length) parts.push(T().axisWord[axis] + ' ' + (names.length > 1 ? names.slice(0, -1).join(', ') + T().or : '') + names[names.length - 1]);
+    });
+    text += ' ' + (crossing.length === selected.length ? (selected.length > 1 ? T().sharedEvery : '') : parts.length === 0 ? T().sharedNone
+      : fill(crossing.length === 1 ? T().sharedOne : T().sharedAll, { n: crossing.length, list: parts.join('; ') }));
+  }
+  $('sentence').textContent = text;
+
+  const runs = pool().map(i => RUNS[i]), last = LAST_YEAR - FIRST_YEAR, ends = runs.map(r => r.cover[last]);
+  $('coverDesc').textContent = T().sentenceNote + ' ' + fill(T().coverDesc, { k: runs.length, sel, s: num(RUNS[0].cover[0]),
+    lo: num(Math.min(...ends)), hi: num(Math.max(...ends)), t: runs.filter(r => r.threshold).length });
+  const waters = [].concat(...runs.map(r => r.water.slice(1)));
+  $('waterDesc').textContent = fill(T().waterDesc, { k: runs.length, sel, lo: num(Math.min(...waters)), hi: num(Math.max(...waters)) });
+}
+
+function drawFuturesTable() {
+  const table = $('futuresTable'), last = LAST_YEAR - FIRST_YEAR;
+  table.replaceChildren();
+  const head = table.appendChild(el('tr'));
+  [T().thFuture, T().thCover, T().thThreshold].forEach(h => head.appendChild(el('th', { scope: 'col' }, h)));
+  FUTURES.forEach((f, i) => {
+    const runs = RUNS.filter(r => r.f === i), row = table.appendChild(el('tr'));
+    row.appendChild(el('td', {}, futureText(f)));
+    row.appendChild(el('td', { class: 'num' }, runs.map(r => num(r.cover[last])).join(' · ')));
+    row.appendChild(el('td', { class: 'num' }, runs.map(r => r.threshold || T().none).join(' · ')));
+  });
+}
+
+// ---------- The grid of patches (a diagram, not a map) ----------
+function drawGrid() {
+  const list = pool(), r = RUNS[state.focus !== null && matches(RUNS[state.focus]) ? state.focus : list[0]];
+  const patches = r.patches[state.year - FIRST_YEAR], grid = $('grid');
+  grid.replaceChildren();
+  patches.forEach(c => {
+    const shade = [240 - 193 * c, 237 - 144 * c, 228 - 170 * c].map(Math.round);
+    const cell = el('div', { class: 'cell', 'aria-hidden': 'true', style: `background:rgb(${shade});color:${c > 0.5 ? '#fff' : '#1d1d1b'}` }, num(c));
+    grid.appendChild(cell);
+  });
+  const caption = fill(T().gridCaption, { future: futureText(r), seed: r.seed, y: state.year, v: num(mean(patches)), lo: num(Math.min(...patches)), hi: num(Math.max(...patches)) });
+  grid.setAttribute('aria-label', caption);
+  $('gridCaption').textContent = caption;
+  $('yearOut').textContent = state.year;
+}
+
+// ---------- Where each value comes from ----------
+const sourceText = a => a.source === SOURCE ? T().sourceDefault : a.source.name ? a.source.name + ', ' + dateText(a.source.date) : T().anon + ', ' + dateText(a.source.date);
+const dateText = d => d.toLocaleString(state.lang, { dateStyle: 'medium', timeStyle: 'short' });
+const badge = s => el('span', { class: 'status ' + s }, T().status[s]);
+
+function drawValues() {
+  const counts = { recorded: 0, modelled: 0, assumed: 0, withheld: T().notItems.length, participant: 0 };
+  Object.values(ASSUMPTIONS).forEach(a => counts[a.status]++);
+  const legend = $('legend'); legend.replaceChildren();
+  Object.keys(T().status).forEach(s => {
+    legend.appendChild(el('dt')).appendChild(badge(s));
+    const what = s === 'modelled' ? '' : ' ' + fill(T().count, { n: counts[s] }) + '.';
+    legend.appendChild(el('dd', {}, T().statusWhy[s].charAt(0).toUpperCase() + T().statusWhy[s].slice(1) + what));
+  });
+  const table = $('values'); table.replaceChildren();
+  const head = table.appendChild(el('thead')).appendChild(el('tr'));
+  [T().thName, T().thValue, T().thSource, T().thStatus].forEach(h => head.appendChild(el('th', { scope: 'col' }, h)));
+  const body = table.appendChild(el('tbody'));
+  Object.values(ASSUMPTIONS).forEach(a => {
+    const row = body.appendChild(el('tr'));
+    row.appendChild(el('td', {}, a.name[state.lang]));
+    row.appendChild(el('td', { class: 'num', 'data-h': T().thValue }, plain(a.value)));
+    row.appendChild(el('td', { 'data-h': T().thSource }, sourceText(a)));
+    row.appendChild(el('td', { 'data-h': T().thStatus })).appendChild(badge(a.status));
+  });
+  const list = $('notList'); list.replaceChildren();
+  T().notItems.forEach((item, i) => {
+    const li = list.appendChild(el('li', i === T().notItems.length - 1 ? { class: 'gap' } : {}));
+    li.appendChild(el('strong', {}, item[0] + ' '));
+    li.appendChild(document.createTextNode(T().reason + ': ' + item[1].charAt(0).toLowerCase() + item[1].slice(1) + ' '));
+    li.appendChild(badge('withheld'));
+  });
+}
+
+// ---------- Add what you know ----------
+function drawForm() {
+  const select = $('fKey'), keep = select.value;
+  select.replaceChildren();
+  Object.keys(ASSUMPTIONS).forEach(k => select.appendChild(el('option', { value: k }, ASSUMPTIONS[k].name[state.lang] + ' (' + plain(ASSUMPTIONS[k].value) + ')')));
+  if (keep) select.value = keep;
+  drawHint();
+}
+function drawHint() {
+  const a = ASSUMPTIONS[$('fKey').value];
+  $('fHint').textContent = fill(T().fHint, { v: plain(a.value), min: plain(a.min), max: plain(a.max) });
+}
+function drawRecord() {
+  const list = $('record'); list.replaceChildren();
+  if (!state.record.length) list.appendChild(el('li', { class: 'small' }, T().recordEmpty));
+  state.record.forEach(c => list.appendChild(el('li', {}, c.restore ? fill(T().recordRestore, { date: dateText(c.date) }) : fill(T().recordItem, {
+    date: dateText(c.date), name: c.name || T().anon, what: ASSUMPTIONS[c.key].name[state.lang], from: plain(c.from), to: plain(c.to), why: c.why }))));
+}
+
+$('fKey').addEventListener('change', drawHint);
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const key = $('fKey').value, a = ASSUMPTIONS[key], raw = $('fValue').value.trim(), value = Number(raw.replace(',', '.'));
+  const why = $('fWhy').value.trim(), name = $('fName').value.trim(), isYear = key.startsWith('year_');
+  const range = { min: plain(a.min), max: plain(a.max) };
+  let error = '';
+  if (raw === '' || !isFinite(value) || value < a.min || value > a.max || (isYear && !Number.isInteger(value))) error = fill(isYear ? T().errYear : T().errValue, range);
+  else if (value === a.value) error = T().errSame;
+  else if (!why) error = T().errWhy;
+  $('fError').textContent = error;
+  if (error) { (why || error !== T().errWhy ? $('fValue') : $('fWhy')).focus(); return; }
+  const date = new Date();
+  state.record.unshift({ date, key, from: a.value, to: value, why, name });       // newest first
+  a.value = value; a.status = 'participant'; a.source = { name, date };
+  $('fValue').value = ''; $('fWhy').value = '';
+  rerun();
+});
+$('restore').addEventListener('click', () => {
+  Object.keys(STARTING).forEach(k => Object.assign(ASSUMPTIONS[k], STARTING[k]));
+  state.record.unshift({ date: new Date(), restore: true });
+  $('fError').textContent = '';
+  rerun();
+});
+
+// ---------- Putting it together ----------
+function rerun() { RUNS = runAll(); drawEverything(); }
+function drawEverything() {
+  document.documentElement.lang = state.lang;
+  document.title = T().title;
+  document.querySelectorAll('[data-t]').forEach(n => { n.textContent = T()[n.dataset.t]; });
+  document.querySelectorAll('[data-th]').forEach(n => { n.innerHTML = T()[n.dataset.th]; });
+  $('lang').textContent = T().langButton;
+  $('lang').lang = state.lang === 'es' ? 'en' : 'es';
+  $('q').innerHTML = T().question.replace(/\[[^\]]+\]/, m => '<span class="gap">' + m + '</span>');
+  document.querySelectorAll('select[data-axis]').forEach(select => {
+    const axis = select.dataset.axis;
+    select.replaceChildren(el('option', { value: 'all' }, T().all));
+    AXES[axis].forEach(o => select.appendChild(el('option', { value: o }, optText(axis, o))));
+    select.value = state.pick[axis];
+  });
+  drawChart('cover'); drawChart('water'); styleLines();
+  drawReadout(); drawSentence(); drawFuturesTable(); drawGrid(); drawValues(); drawForm(); drawRecord();
+}
+
+document.querySelectorAll('select[data-axis]').forEach(select => select.addEventListener('change', () => {
+  state.pick[select.dataset.axis] = select.value;
+  if (state.focus !== null && !matches(RUNS[state.focus])) state.focus = null;
+  styleLines(); drawReadout(); drawSentence(); drawGrid();
+}));
+$('year').addEventListener('input', e => { state.year = Number(e.target.value); drawGrid(); });
+$('lang').addEventListener('click', () => { state.lang = state.lang === 'es' ? 'en' : 'es'; drawEverything(); });
+let lastWidth = window.innerWidth;
+window.addEventListener('resize', () => { if (window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; drawChart('cover'); drawChart('water'); styleLines(); } });
+drawEverything();
+</script>
+</body>
+</html>

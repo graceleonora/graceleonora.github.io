@@ -30,4 +30,4 @@ defaults:
       layout: default
 
 markdown: kramdown
-exclude: [README.md, venv, Gemfile, Gemfile.lock]
+exclude: [README.md, venv, Gemfile, Gemfile.lock, tenjo/README.md, tenjo/REPORT.md, tenjo/LICENSE]
